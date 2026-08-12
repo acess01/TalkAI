@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TalkAI - Texto para Áudio</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#7c3aed">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #7c3aed;
+            --primary-hover: #6d28d9;
+            --bg-gradient: linear-gradient(135deg, #f3e8ff 0%, #e0e7ff 100%);
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --border-color: #e5e7eb;
+            --shadow: 0 20px 25px -5px rgba(124, 58, 237, 0.1), 0 10px 10px -5px rgba(124, 58, 237, 0.04);
+        }
+
+        body.dark-mode {
+            --bg-gradient: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+            --card-bg: #1f2937;
+            --text-color: #f3f4f6;
+            --border-color: #374151;
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            transition: background 0.3s ease;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 600px;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+
+        body.dark-mode .header p {
+            color: #9ca3af;
+        }
+
+        .theme-btn {
+            background: none;
+            border: 2px solid var(--border-color);
+            color: var(--text-color);
+            padding: 8px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            transition: all 0.2s;
+            display: inline-block;
+        }
+
+        .theme-btn:hover {
+            border-color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #374151;
+        }
+
+        body.dark-mode label {
+            color: #d1d5db;
+        }
+
+        textarea {
+            width: 100%;
+            height: 140px;
+            padding: 14px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            resize: vertical;
+            outline: none;
+            transition: all 0.3s ease;
+            background-color: white;
+            color: var(--text-color);
+        }
+
+        body.dark-mode textarea {
+            background-color: #111827;
+            color: #f3f4f6;
+        }
+
+        textarea:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.1);
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .control-item {
+            flex: 1;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 0.9rem;
+            outline: none;
+            background-color: white;
+            color: var(--text-color);
+            cursor: pointer;
+        }
+
+        body.dark-mode select {
+            background-color: #111827;
+            color: #f3f4f6;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            user-select: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        body.dark-mode .checkbox-container {
+            color: #d1d5db;
+        }
+
+        .checkbox-container input {
+            accent-color: var(--primary-color);
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .audio-player-container {
+            margin-bottom: 20px;
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: background 0.3s;
+        }
+
+        body.dark-mode .audio-player-container {
+            background-color: #111827;
+        }
+
+        audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: #6b7280;
+            box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        #status {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>TalkAI</h1>
+            <p>Conversor de texto inteligente</p>
+        </div>
+
+        <button class="theme-btn" id="theme-toggle">🌙 Alternar Tema</button>
+
+        <div class="form-group">
+            <label for="text-input">Digite ou cole seu texto aqui:</label>
+            <textarea id="text-input" placeholder="Cole ou digite algo..."></textarea>
+        </div>
+
+        <div class="controls-row">
+            <div class="control-item">
+                <label for="speed-select">Velocidade:</label>
+                <select id="speed-select">
+                    <option value="0.75">Lenta (0.75x)</option>
+                    <option value="1" selected>Normal (1.0x)</option>
+                    <option value="1.25">Rápida (1.25x)</option>
+                    <option value="1.5">Muito Rápida (1.5x)</option>
+                </select>
+            </div>
+        </div>
+
+        <label class="checkbox-container">
+            <input type="checkbox" id="loop-checkbox">
+            Repetir áudio em loop contínuo
+        </label>
+
+        <div class="audio-player-container">
+            <label>Player de Áudio (Partes Fatiadas):</label>
+            <audio id="audio-player" controls preload="auto"></audio>
+        </div>
+
+        <button id="btn-generate">Converter Texto em Áudio</button>
+        <button id="btn-pause-resume" class="btn-secondary">Pausar / Retomar</button>
+        <a href="index.html" class="back-link">← Voltar para o Início</a>
+
+        <div id="status"></div>
+    </div>
+
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+            themeToggle.textContent = '☀️ Modo Claro';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            if (document.body.classList.contains('dark-mode')) {
+                localStorage.setItem('theme', 'dark');
+                themeToggle.textContent = '☀️ Modo Claro';
+            } else {
+                localStorage.setItem('theme', 'light');
+                themeToggle.textContent = '🌙 Alternar Tema';
+            }
+        });
+
+        const textInput = document.getElementById('text-input');
+        const btnGenerate = document.getElementById('btn-generate');
+        const btnPauseResume = document.getElementById('btn-pause-resume');
+        const audioPlayer = document.getElementById('audio-player');
+        const speedSelect = document.getElementById('speed-select');
+        const loopCheckbox = document.getElementById('loop-checkbox');
+        const statusDiv = document.getElementById('status');
+
+        let audioChunks = [];
+        let currentChunkIndex = 0;
+
+        speedSelect.addEventListener('change', () => {
+            audioPlayer.playbackRate = parseFloat(speedSelect.value);
+        });
+
+        function splitTextIntoChunks(text, maxLength = 180) {
+            const sentences = text.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || [text];
+            let chunks = [];
+            let currentChunk = "";
+
+            for (let sentence of sentences) {
+                if ((currentChunk + sentence).length <= maxLength) {
+                    currentChunk += sentence;
+                } else {
+                    if (currentChunk.trim()) chunks.push(currentChunk.trim());
+                    currentChunk = sentence;
+                }
+            }
+            if (currentChunk.trim()) chunks.push(currentChunk.trim());
+            return chunks;
+        }
+
+        btnGenerate.addEventListener('click', () => {
+            const text = textInput.value.trim();
+            if (!text) {
+                statusDiv.textContent = 'Por favor, digite algum texto!';
+                return;
+            }
+
+            statusDiv.textContent = 'Processando texto fatiado...';
+
+            const textParts = splitTextIntoChunks(text);
+            audioChunks = [];
+
+            for (let i = 0; i < textParts.length; i++) {
+                const encodedText = encodeURIComponent(textParts[i]);
+                const audioUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodedText}&tl=pt-BR&client=tw-ob`;
+                audioChunks.push(audioUrl);
+            }
+
+            currentChunkIndex = 0;
+            playCurrentChunk();
+            statusDiv.textContent = '✨ Reproduzindo áudio fatiado!';
+        });
+
+        btnPauseResume.addEventListener('click', () => {
+            if (audioPlayer.paused) {
+                audioPlayer.play();
+                statusDiv.textContent = '🔊 Retomando áudio...';
+            } else {
+                audioPlayer.pause();
+                statusDiv.textContent = '⏸️ Áudio pausado.';
+            }
+        });
+
+        function playCurrentChunk() {
+            if (audioChunks.length === 0) return;
+
+            audioPlayer.src = audioChunks[currentChunkIndex];
+            audioPlayer.load();
+            audioPlayer.playbackRate = parseFloat(speedSelect.value);
+            audioPlayer.play().catch(err => {
+                console.log("Erro de reprodução:", err);
+            });
+        }
+
+        audioPlayer.addEventListener('ended', () => {
+            currentChunkIndex++;
+            if (currentChunkIndex < audioChunks.length) {
+                playCurrentChunk();
+            } else {
+                if (loopCheckbox.checked) {
+                    currentChunkIndex = 0;
+                    playCurrentChunk();
+                } else {
+                    statusDiv.textContent = 'Áudio finalizado.';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
